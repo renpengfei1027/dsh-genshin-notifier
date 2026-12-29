@@ -1,9 +1,16 @@
 {
   "name": "dsh-genshin-notifier",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
   "description": "原神启动 + Harness 通知合并插件：八套浅色配色、可调壁纸、启动过场与会话行元素标识，加上待审批/提问/回合结束/异常/断线恢复的多通道提醒（提示音、标签页/PWA 徽标、系统通知、通知中心、toast）。",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/renpengfei1027/dsh-genshin-notifier.git"
+  },
+  "homepage": "https://github.com/renpengfei1027/dsh-genshin-notifier#readme",
+  "bugs": {
+    "url": "https://github.com/renpengfei1027/dsh-genshin-notifier/issues"
+  },
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
