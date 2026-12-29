@@ -9,7 +9,7 @@
  * 3. Contributes a Settings section with the palette picker and the wallpaper
  *    controls; choices are stored in localStorage and override the row config.
  *
- * Row config arrives through `window.__DSH_GENSHIN_THEME_CONFIG__`, published by
+ * Row config arrives through `window.__DSH_GENSHIN_NOTIFIER_CONFIG__`, published by
  * the Host half. Missing config and missing preferences fall back to the
  * defaults below, which mirror the user's VS Code settings
  * (`background.editor.images`, `opacity: 0.06`, `interval: 86400`, loop).
@@ -22,9 +22,9 @@
     /** Palette used by default; also the section's fallback selection. */
     const DEFAULT_THEME_ID = 'genshin-launch';
     /** localStorage key for the wallpaper choices made in the settings page. */
-    const PREFS_KEY = 'dsh.genshin-theme.prefs';
+    const PREFS_KEY = 'dsh.genshin-notifier.prefs';
     /** Global the Host half writes the row config into. */
-    const CONFIG_GLOBAL = '__DSH_GENSHIN_THEME_CONFIG__';
+    const CONFIG_GLOBAL = '__DSH_GENSHIN_NOTIFIER_CONFIG__';
 
     /** background.editor.images, in settings order. */
     const DEFAULT_IMAGES = __IMAGE_DATA_URLS__;
@@ -334,6 +334,12 @@
       return prefs && isFiniteNumber(prefs.introDurationMs) ? clamp(prefs.introDurationMs, 400, 10000) : base;
     }
 
+    /** Intro backdrop: follow the active palette when enabled, otherwise plain white. */
+    function resolveIntroFollowPalette(prefs) {
+      const base = overrides && typeof overrides.introFollowPalette === 'boolean' ? overrides.introFollowPalette : false;
+      return prefs && typeof prefs.introFollowPalette === 'boolean' ? prefs.introFollowPalette : base;
+    }
+
     /** 火: the ember burn on a running session's mark. */
     function resolveFireMark(prefs) {
       const base = overrides && typeof overrides.fireAnimation === 'boolean' ? overrides.fireAnimation : true;
@@ -349,7 +355,7 @@
     // -------------------------------------------------------- session marks ---
 
     /** Injected once; holds the fire and frost CSS (src/session-marks.css). */
-    const MARKS_STYLE_ID = 'genshin-theme-session-marks';
+    const MARKS_STYLE_ID = 'genshin-notifier-session-marks';
     /** Set on a row whose pin glyph was found; the frost CSS keys on it. */
     const PIN_ATTR = 'data-genshin-pin';
 
@@ -366,7 +372,7 @@
      * The five ice layers, appended to a pinned row. A row owns only two pseudo
      * elements, and the frost vocabulary needs film, rime, patches, crystals and
      * sheen as separate elements, so they are real nodes here. Coordinates are the
-     * row-scale ones validated in preview/session-elements.html.
+     * row-scale ones calibrated against the sidebar row design.
      */
     const ICE_LAYERS_HTML = [
       '<div class="gs-frost"></div>',
@@ -826,6 +832,10 @@ const S = {
               options: durationOptions,
               onChange: (value) => update({ introDurationMs: value === 'config' ? null : Number(value) }),
             }),
+            row(t('过场背景跟随配色', 'Intro background follows palette'), h(Switch, {
+              checked: resolveIntroFollowPalette(prefs),
+              onChange: (value) => update({ introFollowPalette: value }),
+            })),
           ),
         ),
 
@@ -891,25 +901,16 @@ const S = {
     }));
 
     /**
-     * Frostmoon Scions emblem (official artwork, alpha recoloured to the theme
-     * ink) used as a faint watermark under everything else. It is the only
-     * background motif in the intro — no rings, no sweep, no bar.
-     */
-    const INTRO_EMBLEM = __EMBLEM_DATA_URL__;
-    const INTRO_EMBLEM_SIZE = 660;
-    const INTRO_EMBLEM_OPACITY = 0.03;
-    const INTRO_EMBLEM_BLUR = '2.5px';
-
-    /**
-     * Startup intro: no text at all. The app's own surface (no dark takeover),
-     * halo rings and drifting motes for depth, a slow push-in, then the seven
-     * element marks rising in one by one while light sweeps across and the bar
-     * expands from the center out.
+     * Startup intro: no text at all. The backdrop is plain white unless the
+     * follow-palette option is enabled (then it uses the app's own surface),
+     * with drifting motes for depth, a slow push-in, then the seven element marks
+     * rising in one by one while light sweeps across.
      */
     function IntroOverlay() {
       const intro = useStore(introStore);
       const prefs = useStore(prefsStore);
       const duration = resolveIntroDuration(prefs);
+      const followPalette = resolveIntroFollowPalette(prefs);
 
       React.useEffect(() => {
         if (!intro.visible) return undefined;
@@ -933,7 +934,7 @@ const S = {
 
       return h('div', {
         onClick: dismiss,
-        'data-dsh-genshin-theme-intro': '',
+        'data-dsh-genshin-notifier-intro': '',
         style: {
           position: 'fixed',
           inset: '0',
@@ -942,7 +943,9 @@ const S = {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'radial-gradient(ellipse at 50% 46%, var(--dsw-alias-bg-layer-1) 0%, var(--dsw-alias-bg-base) 70%)',
+          background: followPalette
+            ? 'radial-gradient(ellipse at 50% 46%, var(--dsw-alias-bg-layer-1) 0%, var(--dsw-alias-bg-base) 70%)'
+            : '#ffffff',
           cursor: 'pointer',
           animation: `genshin-intro-fade ${duration}ms ease-out both`,
         },
@@ -964,24 +967,6 @@ const S = {
           animation: `genshin-intro-mote ${at(0.55)}ms ease-out ${at(0.12) + index * at(0.05)}ms both`,
         },
       })),
-
-      h('div', {
-        style: {
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          width: `${INTRO_EMBLEM_SIZE}px`,
-          height: `${INTRO_EMBLEM_SIZE}px`,
-          transform: 'translate(-50%, -50%)',
-          backgroundImage: `url("${INTRO_EMBLEM}")`,
-          backgroundSize: 'contain',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-          opacity: INTRO_EMBLEM_OPACITY,
-          filter: `blur(${INTRO_EMBLEM_BLUR})`,
-          pointerEvents: 'none',
-        },
-      }),
 
       h('div', {
         style: {
@@ -1094,7 +1079,7 @@ const S = {
 
       return h('div', {
         'aria-hidden': true,
-        'data-dsh-genshin-theme-wallpaper': '',
+        'data-dsh-genshin-notifier-wallpaper': '',
         style: {
           position: 'fixed',
           inset: pad ? `-${pad}px` : '0',
@@ -1197,7 +1182,7 @@ const S = {
         ctx.inject(['remote'], (scope) => {
           scope.effect(
             () => scope.remote.$on('settings/document-updated', () => guardThemeReset()),
-            'genshin-theme: theme reset guard',
+            'genshin-notifier: theme reset guard',
           );
         });
         guardThemeReset();
@@ -1208,7 +1193,7 @@ const S = {
 
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay',
-          id: 'genshin-theme.wallpaper',
+          id: 'genshin-notifier.wallpaper',
           order: -100,
         }, Wallpaper));
 
@@ -1220,13 +1205,13 @@ const S = {
 
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay',
-          id: 'genshin-theme.intro',
+          id: 'genshin-notifier.intro',
           order: -50,
         }, IntroOverlay));
 
         ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
           name: 'conversation.input.dock',
-          id: 'genshin-theme.intro-trigger',
+          id: 'genshin-notifier.intro-trigger',
           order: -50,
         }, IntroTrigger));
 

@@ -1,7 +1,7 @@
 # genshin-notifier bundle patch
 #
 # 行 id 保持 `notifications`：它同时是 ConfigForms 的配置命名空间，
-# 沿用旧 harness-notifier 的行 id 可保留已有通知配置。
+# 行 id `notifications` 同时是 ConfigForms 的配置命名空间。
 #   - 宿主半区（exports "."，lib/index.js）合并主题配置注入与通知 presence；
 #   - 浏览器半区（exports "./client"，lib/client.js）同时运行主题与通知两半。
 #
@@ -15,6 +15,7 @@
 #   vignette         暗角强度 0–1；0 = 无暗角
 #   startupAnimation 启动过场（七元素轮盘）开关；false = 关掉
 #   introDurationMs  过场时长（毫秒，400–10000）；2600 = 默认
+#   introFollowPalette 启动过场背景是否跟随当前配色；false = 纯白（默认）
 #   fireAnimation    会话行「运行中」的灰底燃烧动效；false = 用回原生转圈标记
 #   frostPin         会话行「置顶」的整行结霜；false = 不结霜
 # 通知字段默认值由 lib/index.js 的 Config schema 提供。

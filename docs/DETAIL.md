@@ -4,7 +4,7 @@
 
 - Eight light themes: bean green `#c7edcc` plus Anemo, Geo, Electro, Dendro, Hydro, Pyro, and Cryo; pick them under Settings > Appearance or the Genshin launch panel in Plugins > Genshin launch & notifications > Settings.
 - Wallpaper: four built-in photos, a thumbnail wall, or a custom URL, with opacity, blur, vignette, and rotation controls.
-- Startup intro: plays once per page load and once per new session, lighting the seven element marks left to right; click to skip, duration selectable.
+- Startup intro: plays once per page load and once per new session, lighting the seven element marks left to right; click to skip, duration selectable, backdrop white by default with an optional follow-palette switch.
 - Session-row marks: running = Pyro (burning ember), waiting = Geo, done/unread = Dendro, pinned = Cryo (frosted row).
 
 ## Notifications (Harness notifications)

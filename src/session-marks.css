@@ -11,8 +11,7 @@
    `html.gs-fire` adds the burn animation, `html.gs-pin` adds the frost. Turning
    an option off removes its flag and the sidebar goes back to stock behaviour.
 
-   Numbers come from the design previews (preview/fire-demo.html and
-   preview/session-elements.html); keep them in sync when the design moves.
+   Numbers are calibrated against the sidebar row design.
    ───────────────────────────────────────────────────────────── */
 
 /* the element glyphs, inlined by scripts/build-assets.mjs */

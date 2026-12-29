@@ -767,9 +767,9 @@ function findRegistration(env, name) {
 	assert.ok(env.injectedSlots.includes("shell.overlay"));
 	assert.ok(env.injectedSlots.includes("plugins.bundle.config"));
 	const overlay = findRegistration(env, "shell.overlay");
-	assert.ok(overlay && overlay.spec.id === "harness-notifier" && overlay.spec.locale === "harnessNotifier");
+	assert.ok(overlay && overlay.spec.id === "genshin-notifier.dock" && overlay.spec.locale === "genshinNotifier");
 	const configSlot = findRegistration(env, "plugins.bundle.config");
-	assert.ok(configSlot && configSlot.spec.key === "genshin-notifier" && configSlot.spec.locale === "harnessNotifier");
+	assert.ok(configSlot && configSlot.spec.key === "genshin-notifier" && configSlot.spec.locale === "genshinNotifier");
 	assert.equal(typeof env.sandbox.window.__NOTIFIER_SIM__, "object");
 	assert.equal(env.sandbox.window.__NOTIFIER_DIAG__, undefined);
 	env.setConfig("diagnostics", true);

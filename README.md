@@ -4,7 +4,7 @@
 
 DeepSeek Harness（DSH）Web GUI 插件：把原神启动主题与 Harness 通知合并为一个插件包——八套浅色主题（豆杀绿 + 七元素）、可调壁纸、启动过场、会话行元素标识，以及待审批 / 计划评审 / 提问 / 回合结束 / 会话异常 / 连接恢复的多通道提醒。
 
-合并前对应两个独立包：`@local/genshin-theme` 与 `dsh-harness-notifier`。合并后是一条插件行（行 id 保持 `notifications`），两个配置面板都放在本插件的「插件 → 原神启动 · 通知 → 设置」tab 里（通知表单 + 原神启动面板）。
+插件只有一条插件行（行 id 保持 `notifications`），两个配置面板都放在本插件的「插件 → 原神启动 · 通知 → 设置」tab 里（通知表单 + 原神启动面板）。
 
 ## 安装
 
@@ -24,14 +24,7 @@ plugin_manager  install_bundle   target = <本目录绝对路径>
 plugin_manager  remove_bundle    target = genshin-notifier
 ```
 
-首次从旧的两个包迁移时，先移除旧包再安装本包（新包沿用行 id `notifications`，避免与旧 notifier 的行冲突）：
-
-```text
-plugin_manager  remove_bundle   target = @local/genshin-theme
-plugin_manager  remove_bundle   target = dsh-harness-notifier
-```
-
-移动目录后必须 remove + 重新 install，直接剪切会让 profile 的 link 悬空。
+如果此前安装过旧版通知插件，请先移除旧包再安装本包（行 id 仍为 `notifications`）。移动目录后必须 remove + 重新 install，直接剪切会让 profile 的 link 悬空。
 
 ## 配置
 
@@ -72,10 +65,11 @@ plugin_manager  remove_bundle   target = dsh-harness-notifier
 | `vignette` | `0.22` | 暗角 0–1 |
 | `startupAnimation` | `true` | 启动过场（七元素进度条）开关 |
 | `introDurationMs` | `2600` | 过场时长 ms（400–10000） |
+| `introFollowPalette` | `false` | 过场背景是否跟随当前配色；关闭时纯白 |
 | `fireAnimation` | `true` | 「运行中」会话的灰底燃烧动效；`false` = 火图标保持静态 |
 | `frostPin` | `true` | 「置顶」会话的整行结霜；`false` = 不结霜 |
 
-设置页里的调整写在浏览器 localStorage `dsh.genshin-theme.prefs`，优先于 config；「恢复默认」清空这层。
+设置页里的调整写在浏览器 localStorage `dsh.genshin-notifier.prefs`，优先于 config；「恢复默认」清空这层。
 
 **过场触发**：每次页面加载（启动应用 / 重载窗口）一次；另外每个新会话（`SessionSnapshot.blank` 为真的会话）再各一次。同一会话在同一页内只播一次；非空白会话不播。开关是设置页的「启动动效」或 config 的 `startupAnimation`，时长是 `introDurationMs`。
 
@@ -132,13 +126,13 @@ __NOTIFIER_SIM__.reset();
 ```
 .
 ├─ src/client.template.js   主题半边源码（壁纸/过场占位符由构建脚本内联）
-├─ src/notifier.client.js   通知半边源码（合并自 dsh-harness-notifier）
+├─ src/notifier.client.js   通知半边源码
 ├─ src/session-marks.css    会话行火/冰样式（构建时内联 pyro/geo/dendro 图标）
 ├─ lib/client.js            合并后的浏览器入口（生成物，勿手改）
 ├─ lib/index.js             Host 半边：Config schema + presence + 主题配置注入
 ├─ cordis.patch.yml         唯一插件行 + 主题默认 config
-├─ assets/                  壁纸原图、七元素图标、徽记剪影
-├─ scripts/build-assets.mjs 组装 lib/client.js（内联图片/图标/徽记/CSS）
+├─ assets/                  壁纸原图、七元素图标
+├─ scripts/build-assets.mjs 组装 lib/client.js（内联图片/图标/CSS）
 ├─ scripts/selftest.mjs     主题半边离线自测
 ├─ scripts/host-smoke.mjs   Host/清单离线检查
 ├─ scripts/smoke.mjs        通知半边离线行为测试
@@ -167,4 +161,4 @@ npm run check          # node --check 两半边 + npm test
 
 ## License
 
-代码以 [MIT](LICENSE) 发布。主题部分使用的原神元素图标、徽记与默认壁纸等第三方素材不适用 MIT，详见 [NOTICE.md](NOTICE.md)。
+代码以 [MIT](LICENSE) 发布。主题部分使用的原神元素图标与默认壁纸等第三方素材不适用 MIT，详见 [NOTICE.md](NOTICE.md)。

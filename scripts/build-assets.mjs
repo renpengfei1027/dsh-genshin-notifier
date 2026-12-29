@@ -3,14 +3,13 @@
  *   - src/client.template.js  (theme/wallpaper/intro half, with inline assets)
  *   - src/notifier.client.js  (notification half)
  *
- * Inlines the wallpaper photos, seven element icons and emblem watermark as
- * base64 data URLs so the running plugin never reads files or the network.
+ * Inlines the wallpaper photos and seven element icons as base64 data URLs so
+ * the running plugin never reads files or the network.
  *
  * Run from the package root:  node scripts/build-assets.mjs
  * - assets/bg1..4.jpg           → __IMAGE_DATA_URLS__ (4 entries)
  * - assets/elements/<key>.png   → __ELEMENT_ICONS__ (7 entries, 64x64)
- * - assets/emblem/frostmoon-ink.png → __EMBLEM_DATA_URL__ (intro watermark, alpha recoloured)
- * - src/session-marks.css       → __SESSION_MARKS_CSS__ (pyro/geo/dendro inlined)
+* - src/session-marks.css       → __SESSION_MARKS_CSS__ (pyro/geo/dendro inlined)
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -33,12 +32,6 @@ ELEMENT_KEYS.forEach((key) => {
   const bytes = readFileSync(join(root, 'assets', 'elements', `${key}.png`));
   icons[key] = 'data:image/png;base64,' + bytes.toString('base64');
 });
-
-/**
- * Frostmoon Scions emblem, crawled from the official event page and recoloured
- * to the theme ink so it can sit as a watermark. Only the alpha matters.
- */
-const emblem = 'data:image/png;base64,' + readFileSync(join(root, 'assets', 'emblem', 'frostmoon-ink.png')).toString('base64');
 
 const template = readFileSync(join(root, 'src', 'client.template.js'), 'utf8');
 const notifierBody = readFileSync(join(root, 'src', 'notifier.client.js'), 'utf8');
@@ -71,10 +64,9 @@ const iconsLiteral = '{\n' + Object.entries(icons).map(([key, dataUrl]) => `    
 
 let themeBody = inline(template, '__IMAGE_DATA_URLS__', imagesLiteral);
 themeBody = inline(themeBody, '__ELEMENT_ICONS__', iconsLiteral);
-themeBody = inline(themeBody, '__EMBLEM_DATA_URL__', JSON.stringify(emblem));
 themeBody = inline(themeBody, '__SESSION_MARKS_CSS__', JSON.stringify(marksCss));
 
-for (const marker of ['__IMAGE_DATA_URLS__', '__ELEMENT_ICONS__', '__EMBLEM_DATA_URL__', '__SESSION_MARKS_CSS__']) {
+for (const marker of ['__IMAGE_DATA_URLS__', '__ELEMENT_ICONS__', '__SESSION_MARKS_CSS__']) {
   if (themeBody.includes(marker)) throw new Error(`client.js would still contain ${marker}`);
 }
 if (themeBody.includes('__ModuleLoader__') || notifierBody.includes('__ModuleLoader__')) {
@@ -132,4 +124,4 @@ ${notifierBody}
 `;
 
 writeFileSync(join(root, 'lib', 'client.js'), output);
-console.log(`lib/client.js written: ${images.length} photos, ${Object.keys(icons).length} element icons, 1 emblem, ${output.length.toLocaleString()} chars`);
+console.log(`lib/client.js written: ${images.length} photos, ${Object.keys(icons).length} element icons, ${output.length.toLocaleString()} chars`);

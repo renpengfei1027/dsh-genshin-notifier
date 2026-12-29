@@ -13,8 +13,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, '..', 'lib', 'client.js'), 'utf8');
 
 const PACKAGE = 'genshin-notifier';
-const CONFIG_GLOBAL = '__DSH_GENSHIN_THEME_CONFIG__';
-const PREFS_KEY = 'dsh.genshin-theme.prefs';
+const CONFIG_GLOBAL = '__DSH_GENSHIN_NOTIFIER_CONFIG__';
+const PREFS_KEY = 'dsh.genshin-notifier.prefs';
 const THEME_IDS = [
   'genshin-launch',
   'genshin-anemo',
@@ -329,7 +329,7 @@ assert.equal(afterForget.selectedTheme, THEME_IDS[6], 'a chip click switches the
 assert.equal(afterForget.storedPrefs().activeTheme, THEME_IDS[6], 'a chip click is remembered');
 
 // --------------------------------------------------------------- wallpaper ---
-const wallpaper = slotOf(defaults, 'shell.overlay', 'genshin-theme.wallpaper').component;
+const wallpaper = slotOf(defaults, 'shell.overlay', 'genshin-notifier.wallpaper').component;
 const firstFrame = renderAt(wallpaper, 0);
 
 assert.equal(firstFrame.type, 'div');
@@ -355,7 +355,7 @@ const configured = loadClient({
     ignoredKey: true,
   },
 });
-const configuredWallpaper = slotOf(configured, 'shell.overlay', 'genshin-theme.wallpaper').component;
+const configuredWallpaper = slotOf(configured, 'shell.overlay', 'genshin-notifier.wallpaper').component;
 const custom0 = renderAt(configuredWallpaper, 0);
 assert.equal(custom0.props.style.opacity, 0.2, 'configured opacity wins');
 assert.equal(custom0.props.style.filter, undefined, 'blur 0 removes the filter');
@@ -364,7 +364,7 @@ assert.equal(custom0.props.style.backgroundImage, 'url("https://example.com/a.jp
 assert.match(renderAt(configuredWallpaper, HOUR_MS).props.style.backgroundImage, /b\.jpg/, 'configured interval rotates');
 
 const staticConfig = loadClient({ config: { intervalSeconds: 0 } });
-const staticWallpaper = slotOf(staticConfig, 'shell.overlay', 'genshin-theme.wallpaper').component;
+const staticWallpaper = slotOf(staticConfig, 'shell.overlay', 'genshin-notifier.wallpaper').component;
 assert.equal(
   renderAt(staticWallpaper, 0).props.style.backgroundImage,
   renderAt(staticWallpaper, 5 * DAY_MS).props.style.backgroundImage,
@@ -372,23 +372,23 @@ assert.equal(
 );
 
 const noWallpaper = loadClient({ config: { images: [] } });
-assert.equal(renderAt(slotOf(noWallpaper, 'shell.overlay', 'genshin-theme.wallpaper').component, 0), null, 'an empty image list removes the wallpaper');
+assert.equal(renderAt(slotOf(noWallpaper, 'shell.overlay', 'genshin-notifier.wallpaper').component, 0), null, 'an empty image list removes the wallpaper');
 
 // ------------------------------------------------------------ preferences ---
 const withPrefs = loadClient({ prefs: { opacity: 0.3, blur: 2, vignette: 0, enabled: true } });
-const prefFrame = renderAt(slotOf(withPrefs, 'shell.overlay', 'genshin-theme.wallpaper').component, 0);
+const prefFrame = renderAt(slotOf(withPrefs, 'shell.overlay', 'genshin-notifier.wallpaper').component, 0);
 assert.equal(prefFrame.props.style.opacity, 0.3, 'stored preference overrides the config');
 assert.equal(prefFrame.props.style.filter, 'blur(2px)', 'stored blur overrides the config');
 assert.equal(prefFrame.props.style.backgroundImage.startsWith('url('), true, 'vignette 0 drops the gradient layer');
 
 const hidden = loadClient({ prefs: { enabled: false } });
-assert.equal(renderAt(slotOf(hidden, 'shell.overlay', 'genshin-theme.wallpaper').component, 0), null, 'the switch removes the wallpaper');
+assert.equal(renderAt(slotOf(hidden, 'shell.overlay', 'genshin-notifier.wallpaper').component, 0), null, 'the switch removes the wallpaper');
 
 const pinned = loadClient({ prefs: { images: ['https://example.com/pinned.jpg'] } });
-assert.match(renderAt(slotOf(pinned, 'shell.overlay', 'genshin-theme.wallpaper').component, 0).props.style.backgroundImage, /pinned\.jpg/, 'a pinned image replaces the rotation list');
+assert.match(renderAt(slotOf(pinned, 'shell.overlay', 'genshin-notifier.wallpaper').component, 0).props.style.backgroundImage, /pinned\.jpg/, 'a pinned image replaces the rotation list');
 
 // ------------------------------------------------------------------- intro ---
-const introSlot = slotOf(defaults, 'shell.overlay', 'genshin-theme.intro');
+const introSlot = slotOf(defaults, 'shell.overlay', 'genshin-notifier.intro');
 assert.equal((defaults.slots['conversation.hero.brand.mark'] || []).length, 0, 'the hero keeps the host brand mark');
 
 const introTree = introSlot.component({});
@@ -401,7 +401,12 @@ introImages.forEach((node) => {
 });
 assert.deepEqual(texts(introTree).filter((text) => text.trim() !== ''), [], 'the intro carries no text');
 assert.ok(collect(introTree, (node) => node.type === 'style').length === 1, 'the intro ships its own keyframes');
-assert.match(String(introTree.props.style.background), /var\(--dsw-alias-bg-base\)/, 'the intro reuses the theme surface');
+assert.equal(introTree.props.style.background, '#ffffff', 'the intro backdrop is white by default');
+const introFollow = loadClient({ prefs: { introFollowPalette: true } });
+const introFollowTree = slotOf(introFollow, 'shell.overlay', 'genshin-notifier.intro').component({});
+assert.match(String(introFollowTree.props.style.background), /var\(--dsw-alias-bg-base\)/, 'the intro reuses the theme surface when follow-palette is enabled');
+assert.equal(slotOf(loadClient({ prefs: { introFollowPalette: false } }), 'shell.overlay', 'genshin-notifier.intro').component({}).props.style.background, '#ffffff', 'follow-palette defaults off');
+assert.match(String(slotOf(loadClient({ config: { introFollowPalette: true } }), 'shell.overlay', 'genshin-notifier.intro').component({}).props.style.background), /var\(--dsw-alias-bg-base\)/, 'the config can enable follow-palette');
 assert.ok(!/#0[0-9a-f]{5}|rgba\(0, 0, 0/i.test(String(introTree.props.style.background)), 'no dark takeover');
 
 const delays = introImages.map((node) => parseInt(String(node.props.style.animationDelay), 10));
@@ -429,12 +434,12 @@ assert.equal(
   'the intro carries no progress bar',
 );
 
-// The emblem watermark is the only background motif: no rings, no arcs.
-const veil = collect(introTree, (node) => typeof node.props?.style?.backgroundImage === 'string' && node.props.style.backgroundImage.startsWith('url("data:image/png;base64,'));
-assert.equal(veil.length, 1, 'one emblem watermark sits under the marks');
-assert.equal(veil[0].props.style.width, '660px', 'the watermark is 660px wide');
-assert.equal(veil[0].props.style.opacity, 0.03, 'the watermark is a faint 3%');
-assert.match(String(veil[0].props.style.filter), /blur\(2\.5px\)/, 'the watermark is blurred so it reads as texture');
+// No watermark remains in the intro backdrop; no rings or arcs either.
+assert.equal(
+  collect(introTree, (node) => typeof node.props?.style?.backgroundImage === 'string' && node.props.style.backgroundImage.startsWith('url("data:image/png;base64,')).length,
+  0,
+  'the intro carries no watermark',
+);
 assert.equal(
   collect(introTree, (node) => typeof node.props?.style?.border === 'string' && node.props.style.border.includes('1px solid')).length,
   0,
@@ -445,7 +450,7 @@ introTree.props.onClick();
 assert.equal(introSlot.component({}), null, 'clicking dismisses the intro');
 
 // ------------------------------------------------- new-session trigger ---
-const dockSlot = slotOf(defaults, 'conversation.input.dock', 'genshin-theme.intro-trigger');
+const dockSlot = slotOf(defaults, 'conversation.input.dock', 'genshin-notifier.intro-trigger');
 assert.equal(dockSlot.component({ session: { sessionId: 's1', blank: true } }), null, 'the trigger renders nothing');
 
 dockSlot.component({ session: { sessionId: 's2', blank: true } });
@@ -464,16 +469,16 @@ dockSlot.component({ session: { sessionId: 's4', blank: true }, sessionId: 's4' 
 assert.ok(introSlot.component({}), 'another new session plays again');
 
 const introOff = loadClient({ prefs: { startupAnimation: false } });
-const introOffIntro = slotOf(introOff, 'shell.overlay', 'genshin-theme.intro');
+const introOffIntro = slotOf(introOff, 'shell.overlay', 'genshin-notifier.intro');
 assert.equal(introOffIntro.component({}), null, 'the switch keeps the page-load intro hidden');
-slotOf(introOff, 'conversation.input.dock', 'genshin-theme.intro-trigger').component({ session: { sessionId: 'x', blank: true } });
+slotOf(introOff, 'conversation.input.dock', 'genshin-notifier.intro-trigger').component({ session: { sessionId: 'x', blank: true } });
 assert.equal(introOffIntro.component({}), null, 'the switch blocks per-session intros too');
 
 const introConfigured = loadClient({ config: { startupAnimation: false } });
-assert.equal(slotOf(introConfigured, 'shell.overlay', 'genshin-theme.intro').component({}), null, 'the config can keep the intro hidden');
+assert.equal(slotOf(introConfigured, 'shell.overlay', 'genshin-notifier.intro').component({}), null, 'the config can keep the intro hidden');
 
 const introTimed = loadClient({ prefs: { introDurationMs: 2400 } });
-const timedTree = slotOf(introTimed, 'shell.overlay', 'genshin-theme.intro').component({});
+const timedTree = slotOf(introTimed, 'shell.overlay', 'genshin-notifier.intro').component({});
 assert.match(timedTree.props.style.animation, /2400ms/, 'the stored duration drives the fade');
 
 // ----------------------------------------------------------- settings page ---
@@ -494,7 +499,7 @@ assert.equal(thumbs.filter((node) => node.props['aria-pressed']).length, 1, 'exa
 assert.equal(collect(tree, (node) => node.type === 'input' && node.props.type === 'range').length, 3, 'opacity, blur and vignette sliders');
 assert.equal(collect(tree, (node) => node.type === 'select').length, 2, 'rotation and intro duration selects');
 assert.equal(collect(tree, (node) => node.type === 'input' && node.props.type === 'text').length, 1, 'the custom URL field is present');
-assert.equal(collect(tree, (node) => node.type === 'button' && node.props.role === 'switch').length, 4, 'wallpaper, intro and the two row-mark switches');
+assert.equal(collect(tree, (node) => node.type === 'button' && node.props.role === 'switch').length, 5, 'wallpaper, intro, intro-background and the two row-mark switches');
 
 const pinnedPage = slotOf(pinned, 'plugins.bundle.settings', 'genshin-notifier.theme').component({ subject: BUNDLE_SUBJECT });
 assert.equal(
@@ -535,6 +540,8 @@ assert.ok(injected.includes('"introDurationMs":2400'), 'the intro duration is fo
 const marks = hostTap({ fireAnimation: false, frostPin: false })(pageHtml);
 assert.ok(marks.includes('"fireAnimation":false'), 'fireAnimation is forwarded');
 assert.ok(marks.includes('"frostPin":false'), 'frostPin is forwarded');
+const follow = hostTap({ introFollowPalette: true })(pageHtml);
+assert.ok(follow.includes('"introFollowPalette":true'), 'introFollowPalette is forwarded');
 assert.ok(!injected.includes('unknownKey'), 'unknown keys are dropped');
 assert.ok(injected.includes('<head><script'), 'the script runs first inside head');
 assert.ok(injected.indexOf(CONFIG_GLOBAL) < injected.indexOf('<title>'), 'the config precedes later head content');
@@ -551,7 +558,7 @@ assert.ok(hostTap({ introDurationMs: 999999 })(pageHtml).includes('"introDuratio
 assert.equal(hostTap({ intervalSeconds: -1 }), undefined, 'a config with no usable value means no injection');
 
 const fast = loadClient({ config: { intervalSeconds: 1, images: ['https://example.com/a.jpg', 'https://example.com/b.jpg'] } });
-const fastWallpaper = slotOf(fast, 'shell.overlay', 'genshin-theme.wallpaper').component;
+const fastWallpaper = slotOf(fast, 'shell.overlay', 'genshin-notifier.wallpaper').component;
 assert.match(renderAt(fastWallpaper, 0).props.style.backgroundImage, /a\.jpg/);
 assert.match(renderAt(fastWallpaper, SECOND_MS).props.style.backgroundImage, /b\.jpg/);
 

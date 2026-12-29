@@ -57,7 +57,7 @@ const NOTIFIER_KEYS = [
 ];
 const THEME_KEYS = [
 	"images", "enabled", "intervalSeconds", "opacity", "fit", "blur", "vignette",
-	"startupAnimation", "introDurationMs", "fireAnimation", "frostPin"
+	"startupAnimation", "introDurationMs", "introFollowPalette", "fireAnimation", "frostPin"
 ];
 assert.deepEqual(Object.keys(host.Config.dict).sort(), [...NOTIFIER_KEYS, ...THEME_KEYS].sort());
 for (const key of NOTIFIER_KEYS) {
@@ -93,6 +93,7 @@ assert.equal(resolved.blur, 8);
 assert.equal(resolved.vignette, 0.22);
 assert.equal(resolved.startupAnimation, true);
 assert.equal(resolved.introDurationMs, 2600);
+assert.equal(resolved.introFollowPalette, false);
 assert.equal(resolved.fireAnimation, true);
 assert.equal(resolved.frostPin, true);
 assert.deepEqual(host.Config({ images: [] }).images, [], "explicit empty images stay empty");
@@ -106,6 +107,7 @@ const custom = host.Config({
 	quiet: { enabled: true, start: "22:30", end: "07:15" },
 	alertKinds: ["approval"],
 	opacity: 0.2,
+	introFollowPalette: true,
 	fireAnimation: false,
 	frostPin: false
 });
@@ -113,6 +115,7 @@ assert.equal(custom.volume.get(), 0.4);
 assert.deepEqual(custom.quiet.get(), { enabled: true, start: "22:30", end: "07:15" });
 assert.deepEqual(custom.alertKinds.get(), ["approval"]);
 assert.equal(custom.opacity, 0.2);
+assert.equal(custom.introFollowPalette, true);
 assert.equal(custom.fireAnimation, false);
 assert.equal(custom.frostPin, false);
 
@@ -188,7 +191,7 @@ for (const dispose of effects.reverse()) {
 }
 console.log("host smoke OK");
 console.log("  - package.json: engines.dsh ^0.4.0-rc.1, schemastery ~3.20.1, locale/icon/docs exports ✓");
-console.log("  - Config: 16 个 volatile 通知字段 + 11 个静态主题字段，默认值、范围与时间校验 ✓");
+console.log("  - Config: 16 个 volatile 通知字段 + 12 个静态主题字段，默认值、范围与时间校验 ✓");
 console.log("  - apply: systemPrompt presence + settings.configure({ auto: false }) + webServer config 注入 ✓");
 console.log("  - locale/zh.json / locale/en.json / icon.svg / cordis.patch.yml ✓");
 assert.ok(existsSync(path.join(root, "lib", "client.js")));
