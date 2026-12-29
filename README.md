@@ -1,4 +1,4 @@
-# genshin-notifier
+# dsh-genshin-notifier
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -11,8 +11,8 @@ DeepSeek Harness（DSH）Web GUI 插件：把原神启动主题与 Harness 通�
 本仓库根目录就是插件包。把仓库目录作为本地插件安装到 DSH profile（profile 存的是 link，不是拷贝）：
 
 ```powershell
-git clone https://github.com/renpengfei1027/genshin-notifier.git
-cd genshin-notifier
+git clone https://github.com/renpengfei1027/dsh-genshin-notifier.git
+cd dsh-genshin-notifier
 # 在 DSH 插件页「添加插件」选择本目录，或：
 dsh plugin --profile <profile> add link:"$PWD"
 ```
