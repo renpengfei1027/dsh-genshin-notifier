@@ -171,27 +171,6 @@ npm run check          # node --check 两半边 + npm test
 └─ NOTICE.md                  第三方素材说明
 ```
 
-## 自动发布（维护者）
-
-推一个 `v*` tag 即可触发 [release.yml](.github/workflows/release.yml)：
-
-1. `npm ci` 安装依赖，跑 `npm run check`（任一步失败都不会发布）；
-2. 校验 tag 与 `package.json` 的 `version` 一致（`v1.0.1` ↔ `1.0.1`）；
-3. 通过 npm Trusted Publishing（OIDC，无需 token secret）执行 `npm publish --access public`；
-4. 用 GitHub CLI 创建对应 GitHub Release 并自动生成 release notes。
-
-发版步骤：
-
-```powershell
-npm version patch --no-git-tag-version    # 或手动改 package.json 版本
-git add package.json package-lock.json README.md
-git commit -m "chore: release v1.0.1"
-git tag v1.0.1
-git push origin master --follow-tags
-```
-
-不要给已经发布过的版本重新打 tag。
-
 ## 自测覆盖
 
 - `selftest.mjs`：八套主题 token、壁纸三层合并（默认→config→偏好）、轮换取帧、缩略图墙、设置页结构、元素色记忆与自动还原、过场（含背景跟随配色开关/默认纯白）、会话行样式注入、Host 注入与转义/clamp。
