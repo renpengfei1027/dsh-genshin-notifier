@@ -1,4 +1,4 @@
-# genshin-notifier bundle patch
+# dsh-genshin-notifier bundle patch
 #
 # 行 id 保持 `notifications`：它同时是 ConfigForms 的配置命名空间，
 # 行 id `notifications` 同时是 ConfigForms 的配置命名空间。
@@ -21,7 +21,7 @@
 # 通知字段默认值由 lib/index.js 的 Config schema 提供。
 - insert:
     - id: notifications
-      name: genshin-notifier
+      name: dsh-genshin-notifier
       config:
         intervalSeconds: 86400
         opacity: 0.06

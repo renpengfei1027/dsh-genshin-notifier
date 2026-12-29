@@ -1,4 +1,4 @@
-// genshin-notifier — notification half（浏览器侧）
+// dsh-genshin-notifier — notification half（浏览器侧）
 //
 // 适配 DSH 0.4.0-rc.1：
 //   - 检测面改用官方 `ctx.uiSession.sessionStatus`（running / pendingInteraction /
@@ -18,11 +18,11 @@
 		var React = require("react");
 		var h = React.createElement;
 
-		var PLUGIN_ID = "genshin-notifier";
+		var PLUGIN_ID = "dsh-genshin-notifier";
 		var VERSION = "1.0.0";
 		var NS = "genshinNotifier";
 		var ENTRY_ID = "notifications";
-		var OVERLAY_ID = "genshin-notifier.dock";
+		var OVERLAY_ID = "dsh-genshin-notifier.dock";
 		var HISTORY_LIMIT = 100;
 		var MAX_TOASTS = 4;
 		var RECENT_READ_TTL_MS = 12 * 60 * 60 * 1000;

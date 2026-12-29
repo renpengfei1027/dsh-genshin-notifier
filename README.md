@@ -21,7 +21,7 @@ dsh plugin --profile <profile> add link:"$PWD"
 
 ```text
 plugin_manager  install_bundle   target = <本目录绝对路径>
-plugin_manager  remove_bundle    target = genshin-notifier
+plugin_manager  remove_bundle    target = dsh-genshin-notifier
 ```
 
 如果此前安装过旧版通知插件，请先移除旧包再安装本包（行 id 仍为 `notifications`）。移动目录后必须 remove + 重新 install，直接剪切会让 profile 的 link 悬空。

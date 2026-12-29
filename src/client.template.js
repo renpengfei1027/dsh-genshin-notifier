@@ -355,7 +355,7 @@
     // -------------------------------------------------------- session marks ---
 
     /** Injected once; holds the fire and frost CSS (src/session-marks.css). */
-    const MARKS_STYLE_ID = 'genshin-notifier-session-marks';
+    const MARKS_STYLE_ID = 'dsh-genshin-notifier-session-marks';
     /** Set on a row whose pin glyph was found; the frost CSS keys on it. */
     const PIN_ATTR = 'data-genshin-pin';
 
@@ -867,7 +867,7 @@ const S = {
      */
     function BundleThemeSettings(props) {
       const subject = props && props.subject;
-      if (!subject || subject.kind !== 'bundle' || !subject.pkg || subject.pkg.name !== 'genshin-notifier') return null;
+      if (!subject || subject.kind !== 'bundle' || !subject.pkg || subject.pkg.name !== 'dsh-genshin-notifier') return null;
       return h(SettingsSection);
     }
 
@@ -1182,7 +1182,7 @@ const S = {
         ctx.inject(['remote'], (scope) => {
           scope.effect(
             () => scope.remote.$on('settings/document-updated', () => guardThemeReset()),
-            'genshin-notifier: theme reset guard',
+            'dsh-genshin-notifier: theme reset guard',
           );
         });
         guardThemeReset();
@@ -1193,25 +1193,25 @@ const S = {
 
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay',
-          id: 'genshin-notifier.wallpaper',
+          id: 'dsh-genshin-notifier.wallpaper',
           order: -100,
         }, Wallpaper));
 
         ctx.slots.inject('plugins.bundle.settings', () => ctx.slots.register({
           name: 'plugins.bundle.settings',
-          id: 'genshin-notifier.theme',
+          id: 'dsh-genshin-notifier.theme',
           order: 10,
         }, BundleThemeSettings));
 
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay',
-          id: 'genshin-notifier.intro',
+          id: 'dsh-genshin-notifier.intro',
           order: -50,
         }, IntroOverlay));
 
         ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
           name: 'conversation.input.dock',
-          id: 'genshin-notifier.intro-trigger',
+          id: 'dsh-genshin-notifier.intro-trigger',
           order: -50,
         }, IntroTrigger));
 

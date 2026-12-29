@@ -1,4 +1,4 @@
-// genshin-notifier — host-half smoke / manifest checks (no DSH needed)
+// dsh-genshin-notifier — host-half smoke / manifest checks (no DSH needed)
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -9,7 +9,7 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 
 // ---- package manifest ----
-assert.equal(pkg.name, "genshin-notifier");
+assert.equal(pkg.name, "dsh-genshin-notifier");
 assert.equal(pkg.type, "module");
 assert.equal(pkg.main, "lib/index.js");
 assert.equal(pkg.exports["."], "./lib/index.js");
@@ -38,10 +38,10 @@ assert.ok(!/<script|<style|<image|foreignObject|on\w+=/i.test(icon), "icon must 
 assert.ok(Buffer.byteLength(icon) < 256 * 1024);
 const patch = readFileSync(path.join(root, "cordis.patch.yml"), "utf8");
 assert.match(patch, /id:\s*notifications\b/);
-assert.match(patch, /name:\s*["']?genshin-notifier["']?/);
+assert.match(patch, /name:\s*["']?dsh-genshin-notifier["']?/);
 
 // ---- host exports and merged Config ----
-assert.equal(host.name, "genshin-notifier");
+assert.equal(host.name, "dsh-genshin-notifier");
 assert.deepEqual(host.inject, ["webServer", "systemPrompt"]);
 assert.equal(host.SETTINGS_NAMESPACE, "notifications");
 assert.equal(typeof host.apply, "function");

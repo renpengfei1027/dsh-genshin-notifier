@@ -1,4 +1,4 @@
-// genshin-notifier — offline smoke / behavior tests (Node >= 26, no DSH needed)
+// dsh-genshin-notifier — offline smoke / behavior tests (Node >= 26, no DSH needed)
 //
 // Runs lib/client.js in a VM with a small React hook renderer, fake DOM, fake
 // AudioContext, fake Notification, fake ConfigForms and the real Host Config.
@@ -698,7 +698,7 @@ function createEnv(options = {}) {
 	vm.createContext(env.sandbox);
 	vm.runInContext(clientCode, env.sandbox, { filename: "lib/client.js" });
 	assert.ok(env.loaded, "ModuleLoader.load must be called");
-	assert.equal(env.loaded.id, "genshin-notifier");
+	assert.equal(env.loaded.id, "dsh-genshin-notifier");
 	const combined = env.loaded.factory((name) => {
 		if (name === "react") return env.react.React;
 		throw new Error("unexpected require(" + name + ")");
@@ -760,22 +760,22 @@ function findRegistration(env, name) {
 	env.start();
 	const runtime = env.runtime;
 	assert.equal(env.styles.length, 1, "apply installs one style tag");
-	assert.equal(env.styles[0].dataset.plugin, "genshin-notifier");
+	assert.equal(env.styles[0].dataset.plugin, "dsh-genshin-notifier");
 	assert.equal(env.styles[0].dataset.path, "lib/client.js");
 	assert.equal(env.formEntry, "notifications");
 	assert.equal(typeof runtime.form.subscribe, "function");
 	assert.ok(env.injectedSlots.includes("shell.overlay"));
 	assert.ok(env.injectedSlots.includes("plugins.bundle.config"));
 	const overlay = findRegistration(env, "shell.overlay");
-	assert.ok(overlay && overlay.spec.id === "genshin-notifier.dock" && overlay.spec.locale === "genshinNotifier");
+	assert.ok(overlay && overlay.spec.id === "dsh-genshin-notifier.dock" && overlay.spec.locale === "genshinNotifier");
 	const configSlot = findRegistration(env, "plugins.bundle.config");
-	assert.ok(configSlot && configSlot.spec.key === "genshin-notifier" && configSlot.spec.locale === "genshinNotifier");
+	assert.ok(configSlot && configSlot.spec.key === "dsh-genshin-notifier" && configSlot.spec.locale === "genshinNotifier");
 	assert.equal(typeof env.sandbox.window.__NOTIFIER_SIM__, "object");
 	assert.equal(env.sandbox.window.__NOTIFIER_DIAG__, undefined);
 	env.setConfig("diagnostics", true);
 	assert.ok(env.sandbox.window.__NOTIFIER_DIAG__, "diagnostics should be exposed when enabled");
 	const diag = env.sandbox.window.__NOTIFIER_DIAG__;
-	assert.equal(diag.plugin, "genshin-notifier");
+	assert.equal(diag.plugin, "dsh-genshin-notifier");
 	assert.equal(diag.version, "1.0.0");
 	assert.equal(diag.permission, "granted");
 	env.setConfig("diagnostics", false);
@@ -915,7 +915,7 @@ function findRegistration(env, name) {
 	assert.equal(env.Notification.instances.length, 1);
 	const firstOs = env.Notification.instances[0];
 	assert.equal(firstOs.title, "等待审批：bash");
-	assert.equal(firstOs.options.tag, "genshin-notifier:pending:s1");
+	assert.equal(firstOs.options.tag, "dsh-genshin-notifier:pending:s1");
 	assert.equal(firstOs.options.requireInteraction, true);
 	assert.equal(firstOs.options.silent, true);
 	assert.equal(rt.toasts.length, 1);
@@ -965,7 +965,7 @@ function findRegistration(env, name) {
 	assert.equal(qitem.title, "2 个问题等待回答");
 	assert.equal(qitem.body, "要如何处理？");
 	assert.equal(rt.diag.counters.question, 1);
-	assert.ok(env.Notification.instances.some((n) => n.options.tag === "genshin-notifier:pending:s1"));
+	assert.ok(env.Notification.instances.some((n) => n.options.tag === "dsh-genshin-notifier:pending:s1"));
 	// plan-review with localized displayReason on approval
 	env.patchStatus("s1", { pendingInteraction: planReview("p1") });
 	await flush();
@@ -998,7 +998,7 @@ function findRegistration(env, name) {
 	assert.equal(rt.diag.counters.completion, 1);
 	assert.equal(rt.toasts.length, beforeCompletion.toasts + 1);
 	assert.equal(env.Notification.instances.length, beforeCompletion.os + 1);
-	assert.equal(env.Notification.instances.at(-1).options.tag, "genshin-notifier:completion:s1");
+	assert.equal(env.Notification.instances.at(-1).options.tag, "dsh-genshin-notifier:completion:s1");
 	assert.equal(env.AudioContext.instances[0].oscillators.length, beforeCompletion.osc + 2);
 	assert.equal(env.document.title, "(1) DSH");
 	// duplicate snapshot / manual unread must not add duplicate
@@ -1024,7 +1024,7 @@ function findRegistration(env, name) {
 	assert.equal(rt.items[0].title, "会话异常");
 	assert.equal(rt.diag.counters.error, 1);
 	assert.ok(rt.toasts.some((toast) => toast.kind === "error" && toast.sid === "s1"), "newest error toast exists");
-	assert.equal(env.Notification.instances.at(-1).options.tag, "genshin-notifier:error:s1");
+	assert.equal(env.Notification.instances.at(-1).options.tag, "dsh-genshin-notifier:error:s1");
 	const errorItemCount = rt.items.length;
 	env.fireHostError("s1", "同一次错误的补充信息");
 	assert.equal(rt.items.length, errorItemCount, "host error echo for the same turn is deduplicated");
@@ -1307,7 +1307,7 @@ function findRegistration(env, name) {
 	assert.equal(env.Notification.requestCount, 1);
 	const result = await rt.testOsNotification();
 	assert.equal(result.ok, true);
-	assert.ok(env.Notification.instances.some((n) => n.options.tag === "genshin-notifier:test"));
+	assert.ok(env.Notification.instances.some((n) => n.options.tag === "dsh-genshin-notifier:test"));
 	// test failure path
 	env.Notification.denyRequests = true;
 	env.Notification.permission = "default";
@@ -1554,7 +1554,7 @@ function findRegistration(env, name) {
 	await ui.flush();
 	assert.ok(textOf(ui.tree).includes("已发送测试系统通知"));
 	assert.equal(env.Notification.permission, "granted");
-	assert.ok(env.Notification.instances.some((n) => n.options.tag === "genshin-notifier:test"));
+	assert.ok(env.Notification.instances.some((n) => n.options.tag === "dsh-genshin-notifier:test"));
 	// after permission granted, request button is gone
 	assert.ok(!textOf(ui.tree).includes("申请系统通知权限"));
 	ui.unmount();
@@ -1820,7 +1820,7 @@ function findRegistration(env, name) {
 	await flush();
 	assert.equal(rt.getDockModel().pendingCount, 1);
 	assert.equal(rt.items[0].sid, "sim-notifier");
-	assert.equal(env.Notification.instances.at(-1).options.tag, "genshin-notifier:pending:sim-notifier");
+	assert.equal(env.Notification.instances.at(-1).options.tag, "dsh-genshin-notifier:pending:sim-notifier");
 	sim.idle();
 	await flush();
 	assert.equal(rt.items.filter((item) => item.kind === "completion").length, 0, "sim idle is suppressed while a pending item exists");
