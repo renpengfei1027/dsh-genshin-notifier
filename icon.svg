@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <clipPath id="vt-window-36">
+      <rect x="4" y="5" width="28" height="26" rx="4"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#vt-window-36)">
+    <rect x="4" y="5" width="28" height="26" fill="#c7edcc"/>
+    <rect x="4" y="5" width="28" height="7" fill="#364e6f"/>
+    <rect x="7" y="6.5" width="9" height="4.5" rx="1.5" fill="#fff29d"/>
+    <path d="M10 24.5l4.8-6 3.2 3.9 2.6-3.1L27 24.5z" fill="#6f8f75" opacity="0.6"/>
+    <circle cx="25" cy="14.5" r="2.1" fill="#ffffff" opacity="0.8"/>
+    <rect x="4" y="26" width="28" height="5" fill="#2170c0"/>
+  </g>
+  <rect x="4" y="5" width="28" height="26" rx="4" fill="none" stroke="#364e6f" stroke-width="2"/>
+</svg>

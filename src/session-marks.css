@@ -1,0 +1,299 @@
+/* ─────────────────────────────────────────────────────────────
+   Session-row marks — the runtime stylesheet the plugin injects.
+
+   Three element states are painted as glyphs, replacing DSH's own small marks:
+     火 (pyro)    running   grey-base burn, keeps a live ember at the bottom
+     岩 (geo)     waiting   the three pending kinds share it
+     草 (dendro)  done      completed / unread
+   冰 (cryo) is not a glyph: a pinned session gets a frosted ROW instead.
+
+   Scoping: `html.gs-marks` (always on while the plugin runs) enables the glyphs,
+   `html.gs-fire` adds the burn animation, `html.gs-pin` adds the frost. Turning
+   an option off removes its flag and the sidebar goes back to stock behaviour.
+
+   Numbers come from the design previews (preview/fire-demo.html and
+   preview/session-elements.html); keep them in sync when the design moves.
+   ───────────────────────────────────────────────────────────── */
+
+/* the element glyphs, inlined by scripts/build-assets.mjs */
+html.gs-marks{
+  --gs-pyro:url("__PYRO_DATA_URL__");
+  --gs-geo:url("__GEO_DATA_URL__");
+  --gs-dendro:url("__DENDRO_DATA_URL__");
+}
+
+/* ---- element glyphs: 火 running / 岩 waiting / 草 done -------------------- */
+
+/* DSH paints each state as a small shape (a spinner for running, a 10px dot for
+   done/warning). Those are hidden rather than removed so the row keeps its
+   layout, and the element glyph is painted over the same 16x20 box (the row
+   pads inline-start by 9px, so its content starts at 12px). */
+html.gs-marks [data-row-key^='session:']:has([data-state='ongoing']) [data-state='ongoing'],
+html.gs-marks [data-row-key^='session:']:has([data-state='done']) [data-state='done'],
+html.gs-marks [data-row-key^='session:']:has([data-state='warning']) [data-state='warning']{opacity:0}
+
+html.gs-marks [data-row-key^='session:']:has([data-state='ongoing']),
+html.gs-marks [data-row-key^='session:']:has([data-state='done']),
+html.gs-marks [data-row-key^='session:']:has([data-state='warning']){position:relative}
+
+html.gs-marks [data-row-key^='session:']:has([data-state='ongoing'])::before,
+html.gs-marks [data-row-key^='session:']:has([data-state='done'])::before,
+html.gs-marks [data-row-key^='session:']:has([data-state='warning'])::before{
+  content:'';position:absolute;top:50%;inset-inline-start:9px;z-index:2;
+  width:16px;height:20px;pointer-events:none;transform:translateY(-50%);
+  background-repeat:no-repeat;background-position:center;background-size:contain;
+  filter:drop-shadow(0 0 .6px rgba(0,0,0,.55));
+}
+
+/* the state decides the glyph; only 火 animates */
+html.gs-marks [data-row-key^='session:']:has([data-state='ongoing'])::before{background-image:var(--gs-pyro)}
+html.gs-marks [data-row-key^='session:']:has([data-state='warning'])::before{background-image:var(--gs-geo)}
+html.gs-marks [data-row-key^='session:']:has([data-state='done'])::before{background-image:var(--gs-dendro)}
+
+/* ---- 火: the burn (only with html.gs-fire) -------------------------------- */
+
+html.gs-marks.gs-fire [data-row-key^='session:']:has([data-state='ongoing'])::before{
+  animation:gs-fire-heat 3.6s linear infinite;
+}
+
+/* ::after is the grey wash on top: a mask wipe removes it bottom-up (the burn),
+   then it fades back in uniformly (the cool-down, which has no direction so the
+   flame base never turns grey first). ::before stays fully opaque throughout,
+   so the composite can never go see-through — that was the old loop blink. */
+html.gs-marks.gs-fire [data-row-key^='session:']:has([data-state='ongoing'])::after{
+  content:'';position:absolute;top:50%;inset-inline-start:9px;z-index:3;
+  width:16px;height:20px;pointer-events:none;transform:translateY(-50%);
+  background-image:var(--gs-pyro);
+  background-repeat:no-repeat;background-position:center;background-size:contain;
+  filter:grayscale(1) brightness(.86) drop-shadow(0 0 .6px rgba(0,0,0,.32));
+  -webkit-mask-image:linear-gradient(to bottom, #000 0 38%, transparent 50%);
+  mask-image:linear-gradient(to bottom, #000 0 38%, transparent 50%);
+  -webkit-mask-size:100% 300%;
+  mask-size:100% 300%;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  animation:gs-fire-wipe 3.6s linear infinite, gs-fire-cool 3.6s linear infinite;
+}
+
+/* probe-calibrated in the preview: 32% leaves the bottom ~5/10 lit (the ember),
+   60% is past fully-exposed so the top clears instead of lingering grey */
+@keyframes gs-fire-wipe{
+  0%{-webkit-mask-position:0 32%;mask-position:0 32%}
+  6%{-webkit-mask-position:0 32%;mask-position:0 32%;animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  34%{-webkit-mask-position:0 60%;mask-position:0 60%}
+  64%{-webkit-mask-position:0 60%;mask-position:0 60%;animation-timing-function:steps(1,end)}
+  72%{-webkit-mask-position:0 32%;mask-position:0 32%}
+  100%{-webkit-mask-position:0 32%;mask-position:0 32%}
+}
+
+@keyframes gs-fire-cool{
+  0%{opacity:1}
+  64%{opacity:1}
+  72%{opacity:0}
+  94%{opacity:1}
+  100%{opacity:1}
+}
+
+/* the rim is present in every frame; the warmth peaks with the burn */
+@keyframes gs-fire-heat{
+  0%{filter:drop-shadow(0 0 .6px rgba(0,0,0,.55))}
+  6%{filter:drop-shadow(0 0 .6px rgba(0,0,0,.55))}
+  20%{filter:drop-shadow(0 0 .6px rgba(0,0,0,.55)) brightness(1.18) saturate(1.3)}
+  34%{filter:drop-shadow(0 0 .6px rgba(0,0,0,.55)) brightness(1.18) saturate(1.28)}
+  64%{filter:drop-shadow(0 0 .6px rgba(0,0,0,.55)) brightness(1.18) saturate(1.28)}
+  100%{filter:drop-shadow(0 0 .6px rgba(0,0,0,.55))}
+}
+
+@media (prefers-reduced-motion: reduce){
+  html.gs-marks.gs-fire [data-row-key^='session:']:has([data-state='ongoing'])::after{display:none}
+  html.gs-marks.gs-fire [data-row-key^='session:']:has([data-state='ongoing'])::before{animation:none}
+}
+
+/* ---- 冰 / pinned --------------------------------------------------------- */
+
+/* The row is marked `data-genshin-pin` by the client half when it finds the pin
+   glyph (svg[data-icon="dsw-icon-pin-fill-regular"]). The ice layers are real
+   child nodes injected there, because a row only owns two pseudo elements and
+   the vocabulary needs five layers. */
+html.gs-pin [data-genshin-pin]{
+  position:relative;isolation:isolate;overflow:hidden;border-radius:12px;
+  --gs-rad:12px;
+}
+
+html.gs-pin [data-genshin-pin] .gs-frost{position:absolute;inset:0;z-index:5;pointer-events:none}
+
+/* film: the radial+linear recipe, edge-weighted mask, backdrop frost */
+html.gs-pin [data-genshin-pin] .gs-frost::before{
+  content:'';position:absolute;inset:0;border-radius:var(--gs-rad);
+  background:
+    radial-gradient(150% 240% at 50% 50%, rgba(255,255,255,0) 30%, rgba(159,214,227,.30) 66%, rgba(240,250,255,.58) 100%),
+    linear-gradient(198deg, rgba(255,255,255,.46), rgba(159,214,227,.20) 55%, rgba(255,255,255,.42));
+  -webkit-backdrop-filter:blur(.35px) saturate(.70) brightness(1.04) contrast(.96) hue-rotate(-6deg);
+  backdrop-filter:blur(.35px) saturate(.70) brightness(1.04) contrast(.96) hue-rotate(-6deg);
+  opacity:0;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:0% 0%,100% 0%,0% 100%,100% 100%,44% 0%,100% 42%,58% 100%,0% 62%;
+  mask-position:0% 0%,100% 0%,0% 100%,100% 100%,44% 0%,100% 42%,58% 100%,0% 62%;
+  -webkit-mask-image:
+    radial-gradient(62% 130% at 0% 0%, #000 24%, rgba(0,0,0,.72) 50%, transparent 76%),
+    radial-gradient(58% 120% at 100% 0%, #000 22%, rgba(0,0,0,.70) 52%, transparent 78%),
+    radial-gradient(60% 120% at 0% 100%, #000 22%, rgba(0,0,0,.72) 50%, transparent 76%),
+    radial-gradient(56% 130% at 100% 100%, #000 24%, rgba(0,0,0,.68) 52%, transparent 78%),
+    radial-gradient(46% 110% at 44% 0%, #000 20%, rgba(0,0,0,.64) 52%, transparent 80%),
+    radial-gradient(52% 100% at 100% 42%, #000 20%, rgba(0,0,0,.64) 52%, transparent 80%),
+    radial-gradient(48% 110% at 58% 100%, #000 20%, rgba(0,0,0,.62) 52%, transparent 80%),
+    radial-gradient(50% 100% at 0% 62%, #000 22%, rgba(0,0,0,.64) 52%, transparent 80%);
+  mask-image:
+    radial-gradient(62% 130% at 0% 0%, #000 24%, rgba(0,0,0,.72) 50%, transparent 76%),
+    radial-gradient(58% 120% at 100% 0%, #000 22%, rgba(0,0,0,.70) 52%, transparent 78%),
+    radial-gradient(60% 120% at 0% 100%, #000 22%, rgba(0,0,0,.72) 50%, transparent 76%),
+    radial-gradient(56% 130% at 100% 100%, #000 24%, rgba(0,0,0,.68) 52%, transparent 78%),
+    radial-gradient(46% 110% at 44% 0%, #000 20%, rgba(0,0,0,.64) 52%, transparent 80%),
+    radial-gradient(52% 100% at 100% 42%, #000 20%, rgba(0,0,0,.64) 52%, transparent 80%),
+    radial-gradient(48% 110% at 58% 100%, #000 20%, rgba(0,0,0,.62) 52%, transparent 80%),
+    radial-gradient(50% 100% at 0% 62%, #000 22%, rgba(0,0,0,.64) 52%, transparent 80%);
+  -webkit-mask-size:44% 130%,40% 130%,42% 130%,38% 130%,26% 120%,30% 100%,26% 120%,30% 100%;
+  mask-size:44% 130%,40% 130%,42% 130%,38% 130%,26% 120%,30% 100%,26% 120%,30% 100%;
+  animation:gs-frost-creep .9s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes gs-frost-creep{
+  0%{
+    -webkit-mask-size:12% 34%,11% 34%,12% 34%,10% 34%,8% 32%,9% 28%,8% 32%,9% 28%;
+    mask-size:12% 34%,11% 34%,12% 34%,10% 34%,8% 32%,9% 28%,8% 32%,9% 28%;
+    opacity:0;
+  }
+  30%{opacity:.85}
+  100%{
+    -webkit-mask-size:44% 130%,40% 130%,42% 130%,38% 130%,26% 120%,30% 100%,26% 120%,30% 100%;
+    mask-size:44% 130%,40% 130%,42% 130%,38% 130%,26% 120%,30% 100%,26% 120%,30% 100%;
+    opacity:1;
+  }
+}
+
+/* rime: specks only. The source study adds 118deg/54deg repeating streaks, but
+   at 32px tall with a 6-8px pitch they collapse into visible "/\/\" hatching. */
+html.gs-pin [data-genshin-pin] .gs-frost::after{
+  content:'';position:absolute;inset:0;border-radius:var(--gs-rad);opacity:0;
+  background:
+    radial-gradient(1.4px 1.4px at 6% 18%, rgba(255,255,255,.95), transparent 72%),
+    radial-gradient(1.1px 1.1px at 15% 74%, rgba(255,255,255,.85), transparent 72%),
+    radial-gradient(1.2px 1.2px at 28% 26%, rgba(240,250,255,.9), transparent 72%),
+    radial-gradient(1px 1px at 41% 84%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(1.5px 1.5px at 57% 12%, rgba(255,255,255,.9), transparent 72%),
+    radial-gradient(1.1px 1.1px at 69% 68%, rgba(226,244,255,.85), transparent 72%),
+    radial-gradient(1.3px 1.3px at 82% 24%, rgba(255,255,255,.9), transparent 72%),
+    radial-gradient(1.1px 1.1px at 93% 78%, rgba(240,250,255,.85), transparent 72%),
+    linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,.06) 46%, rgba(214,238,255,.26));
+  -webkit-mask-image:
+    radial-gradient(56% 150% at 6% 6%, #000 12%, rgba(0,0,0,.55) 52%, transparent 86%),
+    radial-gradient(52% 150% at 94% 10%, #000 12%, rgba(0,0,0,.5) 52%, transparent 86%),
+    radial-gradient(54% 150% at 12% 94%, #000 12%, rgba(0,0,0,.55) 52%, transparent 86%),
+    radial-gradient(52% 150% at 92% 92%, #000 12%, rgba(0,0,0,.5) 52%, transparent 86%),
+    radial-gradient(120% 60% at 50% 50%, rgba(0,0,0,.22) 30%, transparent 92%);
+  mask-image:
+    radial-gradient(56% 150% at 6% 6%, #000 12%, rgba(0,0,0,.55) 52%, transparent 86%),
+    radial-gradient(52% 150% at 94% 10%, #000 12%, rgba(0,0,0,.5) 52%, transparent 86%),
+    radial-gradient(54% 150% at 12% 94%, #000 12%, rgba(0,0,0,.55) 52%, transparent 86%),
+    radial-gradient(52% 150% at 92% 92%, #000 12%, rgba(0,0,0,.5) 52%, transparent 86%),
+    radial-gradient(120% 60% at 50% 50%, rgba(0,0,0,.22) 30%, transparent 92%);
+  animation:gs-rime .7s cubic-bezier(.22,.61,.36,1) .12s both;
+}
+@keyframes gs-rime{from{opacity:0;transform:scale(1.04)}to{opacity:.92;transform:scale(1)}}
+
+/* patches: only the small ones survive at row scale */
+html.gs-pin [data-genshin-pin] .gs-blobs{position:absolute;inset:0;z-index:5;pointer-events:none}
+html.gs-pin [data-genshin-pin] .gs-bl{
+  position:absolute;left:var(--x,0%);top:var(--y,0%);
+  width:calc(var(--s,1) * 9%);aspect-ratio:var(--ar,1.45);
+  border-radius:44% 56% 62% 38% / 54% 42% 58% 46%;
+  background:radial-gradient(closest-side, rgba(244,251,255,.95), rgba(200,232,252,.6) 40%, rgba(158,208,246,.2) 72%, transparent 88%);
+  filter:blur(calc(var(--b,3) * .55px));
+  opacity:0;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(.3);
+  animation:gs-bloom .6s cubic-bezier(.3,.7,.3,1) both;
+}
+html.gs-pin [data-genshin-pin] .gs-bl.gs-hz{
+  width:calc(var(--s,1) * 13%);border-radius:50%;
+  background:radial-gradient(closest-side, rgba(216,241,255,.5), rgba(172,216,250,.2) 55%, transparent 82%);
+  animation:gs-bloom-hz .8s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes gs-bloom{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(.3)}
+  40%{opacity:.8}
+  100%{opacity:.62;transform:translate(-50%,-50%) rotate(calc(var(--r,0deg) + 7deg)) scale(1)}
+}
+@keyframes gs-bloom-hz{
+  from{opacity:0;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(.4)}
+  to{opacity:.4;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1)}
+}
+
+/* crystals: 9px branches instead of the study's 112-158px, settled at .75 so
+   they read as frost traces rather than scratches */
+html.gs-pin [data-genshin-pin] .gs-xtals{position:absolute;inset:0;z-index:6;pointer-events:none}
+html.gs-pin [data-genshin-pin] .gs-xtal{position:absolute;left:var(--x,0%);top:var(--y,0%);width:0;height:0}
+html.gs-pin [data-genshin-pin] .gs-arm{
+  position:absolute;left:0;top:-.55px;width:9px;height:1.1px;border-radius:2px;opacity:.75;
+  background:linear-gradient(90deg, rgba(255,255,255,.98) 0%, rgba(226,244,255,.86) 26%, rgba(172,216,250,.55) 62%, rgba(140,196,244,0) 100%);
+  transform-origin:0 50%;transform:rotate(var(--ra,0deg)) scaleX(0);
+  box-shadow:0 0 2px rgba(140,205,255,.34),0 0 5px rgba(110,185,245,.16);
+  animation:gs-grow .55s cubic-bezier(.22,.61,.36,1) both, gs-glimmer 5.5s ease-in-out 1.4s infinite;
+}
+html.gs-pin [data-genshin-pin] .gs-arm.gs-s{width:5.5px;height:.9px;top:-.45px}
+html.gs-pin [data-genshin-pin] .gs-arm::before,
+html.gs-pin [data-genshin-pin] .gs-arm::after{
+  content:'';position:absolute;top:calc(50% - .45px);height:.9px;border-radius:2px;
+  background:linear-gradient(90deg, rgba(255,255,255,.95) 0%, rgba(206,238,255,.7) 40%, rgba(160,210,250,0) 100%);
+  transform-origin:0 50%;transform:rotate(var(--ra,0deg)) scaleX(0);
+  box-shadow:0 0 2px rgba(150,210,255,.3);
+  animation:gs-grow .4s cubic-bezier(.22,.61,.36,1) .18s both;
+}
+html.gs-pin [data-genshin-pin] .gs-arm::before{--ra:var(--tw1,-32deg);left:32%;width:38%}
+html.gs-pin [data-genshin-pin] .gs-arm::after{--ra:var(--tw2,28deg);left:60%;width:30%}
+@keyframes gs-grow{
+  0%{transform:rotate(var(--ra,0deg)) scaleX(0);opacity:0}
+  30%{opacity:.75}
+  100%{transform:rotate(var(--ra,0deg)) scaleX(1);opacity:.75}
+}
+@keyframes gs-glimmer{
+  0%,100%{box-shadow:0 0 2px rgba(140,205,255,.34),0 0 5px rgba(110,185,245,.14)}
+  50%{box-shadow:0 0 4px rgba(190,232,255,.62),0 0 8px rgba(120,195,250,.3)}
+}
+
+/* sheen: inset top light + a slow sweep */
+html.gs-pin [data-genshin-pin] .gs-sheen{
+  position:absolute;inset:0;z-index:7;pointer-events:none;border-radius:var(--gs-rad);opacity:0;
+  animation:gs-veil .6s ease .1s both;
+}
+html.gs-pin [data-genshin-pin] .gs-sheen::before{
+  content:'';position:absolute;inset:-140% -20%;
+  background:linear-gradient(112deg, transparent 34%, rgba(255,255,255,.16) 44%, rgba(255,255,255,.34) 50%, rgba(200,232,255,.14) 57%, transparent 68%);
+  animation:gs-sweep 14s ease-in-out infinite;
+}
+html.gs-pin [data-genshin-pin] .gs-sheen::after{
+  content:'';position:absolute;inset:0;border-radius:var(--gs-rad);
+  /* No cryo ring: the film alone carries the frozen edge, so this layer only
+     adds a soft top light and a bottom glow. */
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.5),
+    inset 0 10px 14px -12px rgba(150,205,250,.45),
+    inset 0 -10px 14px -12px rgba(150,205,250,.45);
+  background:
+    radial-gradient(90% 110% at 50% -30%, rgba(160,215,255,.16), transparent 70%),
+    radial-gradient(90% 110% at 50% 130%, rgba(160,215,255,.16), transparent 70%);
+}
+@keyframes gs-veil{from{opacity:0}to{opacity:1}}
+@keyframes gs-sweep{
+  0%{transform:translate3d(-38%,0,0)}
+  50%{transform:translate3d(38%,0,0)}
+  100%{transform:translate3d(-38%,0,0)}
+}
+
+@media (prefers-reduced-motion: reduce){
+  html.gs-pin [data-genshin-pin] .gs-frost::before,
+  html.gs-pin [data-genshin-pin] .gs-frost::after,
+  html.gs-pin [data-genshin-pin] .gs-bl,
+  html.gs-pin [data-genshin-pin] .gs-arm,
+  html.gs-pin [data-genshin-pin] .gs-arm::before,
+  html.gs-pin [data-genshin-pin] .gs-arm::after,
+  html.gs-pin [data-genshin-pin] .gs-sheen,
+  html.gs-pin [data-genshin-pin] .gs-sheen::before{animation:none}
+}

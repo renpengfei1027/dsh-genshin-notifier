@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <rect width="640" height="300" rx="20" fill="#f2f5f1"/>
+  <defs>
+    <clipPath id="vt-preview-window">
+      <rect x="36" y="26" width="568" height="248" rx="14"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#vt-preview-window)">
+    <rect x="36" y="26" width="568" height="248" fill="#c7edcc"/>
+    <path d="M36 214l96-58 74 44 88-64 96 66 90-48 84 52v68H36z" fill="#6f8f75" opacity="0.18"/>
+    <rect x="36" y="26" width="124" height="248" fill="#eef5ec"/>
+    <rect x="52" y="44" width="68" height="10" rx="5" fill="#b9c7bb"/>
+    <rect x="52" y="70" width="92" height="14" rx="7" fill="#d5e3d6"/>
+    <rect x="52" y="92" width="80" height="14" rx="7" fill="#d5e3d6"/>
+    <rect x="52" y="114" width="88" height="14" rx="7" fill="#c9dccb"/>
+    <rect x="52" y="136" width="72" height="14" rx="7" fill="#d5e3d6"/>
+    <rect x="160" y="26" width="444" height="32" fill="#364e6f"/>
+    <rect x="170" y="30" width="96" height="28" rx="8" fill="#fff29d"/>
+    <rect x="276" y="34" width="82" height="24" rx="7" fill="#4a648a"/>
+    <rect x="368" y="34" width="70" height="24" rx="7" fill="#4a648a"/>
+    <rect x="168" y="78" width="428" height="104" rx="12" fill="#ffffff" stroke="#cfe0d2" stroke-width="2"/>
+    <rect x="188" y="98" width="196" height="10" rx="5" fill="#dbe6dc"/>
+    <rect x="188" y="118" width="268" height="10" rx="5" fill="#e6eee7"/>
+    <rect x="188" y="138" width="152" height="10" rx="5" fill="#e6eee7"/>
+    <rect x="516" y="140" width="56" height="22" rx="11" fill="#2170c0"/>
+    <rect x="168" y="198" width="428" height="56" rx="12" fill="#ffffff" stroke="#cfe0d2" stroke-width="2"/>
+    <rect x="188" y="216" width="240" height="10" rx="5" fill="#e6eee7"/>
+    <rect x="188" y="234" width="180" height="10" rx="5" fill="#eef4ef"/>
+    <circle cx="566" cy="226" r="14" fill="#2170c0"/>
+    <path d="M566 232v-12m-5 5 5-5 5 5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="36" y="26" width="568" height="248" rx="14" fill="none" stroke="#364e6f" stroke-width="2"/>
+</svg>

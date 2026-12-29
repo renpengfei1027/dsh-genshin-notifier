@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Genshin launch & notifications",
+    "description": "Eight light themes (bean green plus the seven elements), an adjustable wallpaper, a startup intro, and session-row element marks, together with reminders for approvals, questions, plan reviews, turn completion, session errors, and reconnects via sounds, in-page toasts, a notification center, system notifications, the tab title, and a PWA badge. Appearance, wallpaper, and notification options all live in this plugin's Settings tab. Notification records stay in page memory; keep the page open.",
+    "detail": "docs/DETAIL.md"
+  }
+}

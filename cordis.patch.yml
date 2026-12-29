@@ -1,0 +1,33 @@
+# genshin-notifier bundle patch
+#
+# 行 id 保持 `notifications`：它同时是 ConfigForms 的配置命名空间，
+# 沿用旧 harness-notifier 的行 id 可保留已有通知配置。
+#   - 宿主半区（exports "."，lib/index.js）合并主题配置注入与通知 presence；
+#   - 浏览器半区（exports "./client"，lib/client.js）同时运行主题与通知两半。
+#
+# 主题/壁纸默认值（都可在「插件 → 原神启动 · 通知 → 设置」的原神启动面板里临时改；这里改的是「跟随配置」时的基准）：
+#   images           图片列表，http(s) URL / data URL；空数组 = 不铺壁纸
+#                    省略 = 内置四张（来自 VS Code background.editor.images）
+#   intervalSeconds  轮换间隔（秒）；86400 = 每天一张，0 = 不轮换
+#   opacity          透明度 0–1；0.06 = 与 VS Code background.editor.style.opacity 一致
+#   fit              stretch = 拉伸铺满（VS Code 的 100%,100%）；cover = 等比裁切铺满
+#   blur             模糊半径（px）；0 = 不模糊
+#   vignette         暗角强度 0–1；0 = 无暗角
+#   startupAnimation 启动过场（七元素轮盘）开关；false = 关掉
+#   introDurationMs  过场时长（毫秒，400–10000）；2600 = 默认
+#   fireAnimation    会话行「运行中」的灰底燃烧动效；false = 用回原生转圈标记
+#   frostPin         会话行「置顶」的整行结霜；false = 不结霜
+# 通知字段默认值由 lib/index.js 的 Config schema 提供。
+- insert:
+    - id: notifications
+      name: genshin-notifier
+      config:
+        intervalSeconds: 86400
+        opacity: 0.06
+        fit: stretch
+        blur: 8
+        vignette: 0.22
+        startupAnimation: true
+        introDurationMs: 2600
+        fireAnimation: true
+        frostPin: true
